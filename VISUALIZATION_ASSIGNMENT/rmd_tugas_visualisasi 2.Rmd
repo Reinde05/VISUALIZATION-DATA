@@ -1,0 +1,164 @@
+---
+title: "Percobaan pembuatan grafik"
+author: "Muhammad Fabian Reinhard Delano"
+date: "2025-03-12"
+output: html_document
+---
+
+# BAGIAN 1
+## input data
+sebelum menampilkan data, yang harus kita lakukan yakni mangaktifkan library untuk package yang sudah di install.
+berikut datanya :
+```{r, results='hide'}
+library(ggplot2)
+library(ggpubr)
+```
+
+setelah mengaktifkan library, inputkan data yan ingin di olah 
+```{r}
+data("InsectSprays")
+```
+
+```{r}
+head(InsectSprays)
+NROW(InsectSprays) #NROW atau bisa juga dim
+dim(InsectSprays)
+```
+
+## 1. Bar Chart
+
+berikut syntax dibawah ini untuk menampilkan atau membuat chart bar. dengan menggunakan function ggplot dan data yang ingin diinputkan.
+```{r}
+ggplot(data=InsectSprays, mapping=aes(x=count), fill = "skyblue")+
+  geom_bar()
+```
+
+## 2. Frekuensi
+
+berikut syntax untuk membuat tabel frekuensi dengan memasukkan data yang ingin tampilkan dalam bentuk data frame
+```{r}
+freqtab <- as.data.frame(table(InsectSprays$count))
+freqtab
+```
+
+## membuat bar chart
+
+sama seperti sebelumnya syntax berikut untuk memunculkan data dalam bentuk bar chart atau histogram.
+```{r}
+ggplot(data=freqtab, mapping=aes(x=Var1, y=Freq))+
+  geom_bar(stat="identity")
+```
+Atau bisa juga menggunakan syntax sebagai berikut 
+```{r}
+ggplot(data=freqtab, mapping=aes(x=Var1, y=Freq))+
+  geom_col()
+```
+
+## modifikasi bar chart
+berikut adalah untuk memodifikasi bar chart seperti menambahkan judul, menamakan nama untuk variabel x dan variabel y. sebagai berikut 
+```{r}
+ggplot(data=freqtab, mapping=aes(x=Var1, y=Freq))+
+  geom_col(fill="blue", alpha=0.9)+
+  labs(title = "Frekuensi data penyemprot serangga",
+       x="count",
+       y="sprays")+
+  geom_text(aes(label=Freq), vjust=-0.25)
+```
+
+## 2. Needle chart
+berikut dibawah ini adalah syntax untuk membuat needle chart, sebagai berikut
+```{r}
+ggplot(data=freqtab,
+       mapping=aes(x=reorder(Var1,Freq), y=Freq))+
+  geom_segment(aes(x=reorder(Var1,Freq),
+                   xend=reorder(Var1,Freq),
+                   y=0, yend=Freq), color="black")+
+  geom_point(color="blue", size=3, alpha=0.5)+
+  coord_flip()+
+  labs(y="sprays", x="count")+
+  geom_text(aes(label=Freq), vjust=0.1)
+```
+
+## 3. Grouped bar chart
+
+```{r}
+ggplot(data=InsectSprays,
+       mapping=aes(x=count, fill= as.factor(count)))+
+  geom_bar(position="dodge", stat="count")+
+  labs(x="count", fill="data",
+       y="sprays")+
+  scale_fill_brewer(palette = "Blues")+
+  theme_light()
+```
+
+## 4. Stacked bar chart
+
+```{r}
+ggplot(data=InsectSprays,
+       mapping=aes(x=count, fill= as.factor(count)))+
+  geom_bar(position="stack", stat="count")+
+  labs(x="count", fill="data",
+       y="sprays")+
+  scale_fill_brewer(palette = "R3")+
+  theme_light()
+```
+
+## 5. pie chart
+```{r}
+library(dplyr)
+df <- InsectSprays %>%
+  group_by(spray) %>%
+  summarise(counts=n())
+df
+```
+
+```{r}
+library(dplyr)
+df <- df %>%
+  arrange(desc(spray)) %>%
+  mutate(prop=round(counts*100/sum(counts), 1),
+         lab.ypos = cumsum(prop)-0.5*prop)
+head(df,4)
+```
+
+#membuat grafik pie chart
+
+```{r}
+ggplot(df, aes(x= "",y = prop, fill=spray))+
+  geom_bar(width=1,stat="identity", color="pink")+
+  geom_text(aes(y=lab.ypos, label = prop), color="black")+
+  coord_polar("y", start=0)+
+  ggpubr::fill_palette("jco")+
+  theme_void()
+```
+
+# map chart
+
+```{r}
+library(sf)
+library(readxl)
+data.spasial <- read_xlsx("/Users/M.Fabian.R.D/Desktop/SEMESTER 4/visualisasi data/data_riau.xlsx", sheet = 1)
+shp.riau<-read_sf("/Users/M.Fabian.R.D/Downloads/PETA SHP 34 Prov/25-Riau/Export_Output.dbf")
+```
+
+```{r}
+head(shp.riau)
+head(data.spasial)
+```
+
+```{r}
+library(dplyr)
+gabung.riau = left_join(shp.riau,data.spasial, by = "NAME_1")
+```
+
+# PEMETAAN DATA SPASIAL
+
+```{r}
+plot.riau <- ggplot(data = shp.riau)+
+  geom_sf(aes(fill = Latitude))+
+  scale_fill_distiller("pemetaan", palette = "Blues")
+```
+
+```{r}
+plot.riau
+```

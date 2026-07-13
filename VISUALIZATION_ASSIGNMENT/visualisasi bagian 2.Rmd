@@ -1,0 +1,206 @@
+---
+title: "percobaan pembuatan grafik visualisasi bagian 2"
+author: "Muhammad Fabian Reinhard Delano"
+date: "2025-03-13"
+output: html_document
+---
+## input data
+
+```{r}
+library(ggplot2)
+library(readxl)
+fabian <- read_xlsx("/Users/M.Fabian.R.D/Desktop/SEMESTER 4/visualisasi data/data_excell_terbaru.xlsx")
+fabian
+```
+
+# histogram 
+perintah atau syntax untuk histogram sebagai berikut 
+
+```{r}
+ggplot(data = fabian, mapping = aes(x = jumlah_ibuhamil_dpt_pelayanan_k_satu))+
+  geom_histogram() #jika menggunakan geom_hist langsung melihat sebaran data dengan defaultnya 30 kelas 
+```
+
+```{r}
+ggplot(data = fabian, mapping = aes(x = jumlah_ibuhamil_dpt_pelayanan_k_satu))+
+  geom_histogram(bins = 90) #untuk melihat sebaran lebih banyak 
+```
+
+```{r}
+ggplot(data = fabian, mapping = aes(x = jumlah_ibuhamil_dpt_pelayanan_k_satu))+
+  geom_histogram(bins = 90, col = "skyblue") # menambahkan warna 
+```
+
+```{r}
+library(scales)
+ggplot(data = fabian, mapping = aes(x = jumlah_ibuhamil_dpt_pelayanan_k_satu))+
+  geom_histogram(bins = 10, col = "black", fill = "lightgreen") +
+  scale_x_continuous(labels = comma)+
+  scale_y_continuous(labels = comma)+
+  labs(x = "jumlah ibu hamil mendapatkan pelayanan",
+       y = "frekuensi")
+```
+
+# density plot
+berikut ada beberapa cara untuk membuat data density
+
+```{r}
+library(ggridges)
+library(ggplot2)
+```
+
+```{r}
+ggplot(data = fabian, mapping = aes(x = jumlah_ibuhamil_dpt_pelayanan_k_satu, y = jumlah_ibuhamil_dpt_pelayanan_k_empat))+
+  geom_density_2d_filled()
+```
+
+```{r}
+ggplot(data = fabian, mapping = aes(x = jumlah_ibuhamil_dpt_pelayanan_k_satu))+
+  geom_density()
+```
+
+```{r}
+ggplot(data = fabian, mapping = aes(x = jumlah_ibuhamil_dpt_pelayanan_k_satu))+
+  geom_density(fill = "lightgreen", alpha = 0.7)+
+  scale_x_continuous(labels = comma)+
+  scale_y_continuous(labels = comma)+
+  labs(x = "jumlah ibu hamil dapat pelayanan",
+       y = "frekuensi")
+```
+
+```{r}
+ggplot(data = fabian, mapping = aes(x = jumlah_ibuhamil_dpt_pelayanan_k_satu, fill = kabupaten_kota, color = kabupaten_kota))+
+  geom_density(alpha = 0.3)+
+  scale_x_continuous(labels = comma)+
+  scale_y_continuous(labels = comma)+
+  labs(x = "jumlah ibu hamil dapat pelayanan")
+```
+
+```{r}
+ggplot(data = fabian, mapping = aes(x = jumlah_ibuhamil_dpt_pelayanan_k_satu, fill = kabupaten_kota, y = kabupaten_kota))+
+  geom_density_ridges2()+
+  labs(x = "jumlah ibu hamil dapat pelayanan", y = "kabupaten/kota")
+```
+
+# boxplot
+berikut adalah beberapa syntax untuk membuat boxplot
+
+```{r}
+ggplot(data = fabian, mapping = aes(x = jumlah_ibuhamil_dpt_pelayanan_k_satu))+
+  geom_boxplot()
+```
+
+```{r}
+ggplot(data = fabian, mapping = aes(x = jumlah_ibuhamil_dpt_pelayanan_k_satu))+
+  geom_boxplot()+
+  coord_flip() # jikalau ingin vertikal 
+```
+
+```{r}
+ggplot(data = fabian, mapping = aes(x = jumlah_ibuhamil_dpt_pelayanan_k_satu, y = kabupaten_kota))+
+  geom_boxplot() #untuk membandingkan sebaran harga warna berlian #dan untuk mengelompokkan 
+```
+
+```{r}
+ggplot(data = fabian, mapping = aes(x = jumlah_ibuhamil_dpt_pelayanan_k_satu, y = kabupaten_kota, fill = kabupaten_kota))+
+  geom_boxplot() #untuk memberikan warna 
+```
+
+```{r}
+ggplot(data = fabian, mapping = aes(x = jumlah_ibuhamil_dpt_pelayanan_k_satu, y = kabupaten_kota, fill = kabupaten_kota))+
+  geom_boxplot() +
+  theme(legend.position = "none")
+```
+
+# violin plot
+berikut adalah beberapa syntax untuk violin plot
+
+```{r}
+ggplot(data = fabian, mapping = aes(x = jumlah_ibuhamil_dpt_pelayanan_k_satu, y = "all"))+
+  geom_violin(fill = "black", alpha = 0.5)+
+  geom_boxplot(fill = "pink", width = 0.1)
+```
+
+```{r}
+ggplot(data = fabian, mapping = aes(x = jumlah_ibuhamil_dpt_pelayanan_k_satu, y = kabupaten_kota))+
+  geom_violin(fill = "black", alpha = 0.5)+
+  geom_boxplot(fill = "pink", width = 0.1) # untuk membuat banyak data terbagi menjadi beberapa grafik
+```
+
+```{r}
+ggplot(data = fabian, mapping = aes(x = jumlah_ibuhamil_dpt_pelayanan_k_satu, y = "all"))+
+  geom_violin(fill = "black", alpha = 0.5)+
+  geom_boxplot(fill = "pink", width = 0.1)+
+  scale_x_continuous(labels = comma)
+```
+
+# QQ-PLOT
+
+```{r}
+ggplot(data = fabian, aes(sample = jumlah_ibuhamil_dpt_pelayanan_k_satu))+
+  stat_qq(col = "green", cex = 2)+
+  stat_qq_line(col = "red", lwd = 0.6)
+```
+
+# scatter plot 
+
+```{r}
+ggplot(data = fabian, mapping = aes(x = jumlah_ibuhamil_dpt_pelayanan_k_satu, y = jumlah_ibuhamil_dpt_pelayanan_k_empat , color = jumlah_ibuhamil_dpt_pelayanan_nifas))+
+  geom_point()
+```
+
+### Line chart Dasar
+```{r}
+library(readxl)
+library(ggplot2)
+
+alibaba <- read_xlsx("//Users/M.Fabian.R.D/Desktop/SEMESTER 4/visualisasi data/Ali_Baba_Stock_Data.xlsx")
+alibaba$Date <- as.Date(alibaba$Date)
+head(alibaba)
+str(alibaba)
+```
+
+```{r}
+colnames(alibaba)
+ggplot(data = alibaba, mapping = aes(x = Date, y = Close)) + 
+  geom_line() + 
+  labs(x = "tanggal", y = "banyaknya kasus harian")
+```
+
+### Area Plot
+
+- Untuk menambah estetika dapat dilakukan dengan mengarsir daerah di bawah plot deret waktu. Plot seperti ini disebut Area Plot. Hasilnya sebagai berikut.
+
+```{r}
+ggplot(data = alibaba, aes(x=Date,y=Close)) +
+  geom_line(lwd=1.2, col="darkgreen") +
+  geom_area(fill="green", alpha=0.3)
+labs(x="tanggal", x="banyaknya kasus harian")
+```
+
+### Multiple Line Chart
+
+- Pada plot ini dapat digunakan untuk membandingkan trend data deret waktu pada beberapa wilayah/kelompok.
+
+```{r}
+ggplot(data = alibaba, aes(x=Date)) +
+  geom_line(aes(y=Close), lwd=1.2, col="blue") +
+  geom_line(aes(y=Open), lwd=1.2, col="red") +
+  labs(x="tanggal", y="banyaknya kasus harian") 
+```
+
+- Untuk menambahkan nama kelompok digunakan perintah berikut.
+
+```{r}
+ggplot(data = alibaba, aes(x=Date)) +
+  geom_line(aes(y=Close), lwd=1.2, col="pink") +
+  geom_line(aes(y=Low), lwd=0.1, col="blue") +
+  xlim(min(alibaba$Date),max(alibaba$Date)+100) +
+  geom_text(x=max(alibaba$Date),y=tail(alibaba$Close,1)+30,
+            label="Close alibaba", size = 5,
+            color="black", hjust=1) +
+  geom_text(x=max(alibaba$Date),y=tail(alibaba$Open,1)+30,
+            label="Open alibaba", size = 5,
+            color="chocolate", hjust= 2) +
+  labs(x="tanggal", x="banyaknya kasus harian")
+```
